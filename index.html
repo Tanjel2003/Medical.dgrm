@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎨 মেডিক্যাল ডায়াগ্রাম সার্চ 🔬</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* বেসিক রিসেট */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* ডিজাইন সেকশন */
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #e0f2f7;
+            margin: 0;
+            padding: 30px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            color: #333;
+            animation: fadeIn 1s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .container {
+            background-color: #ffffff;
+            padding: 2.5rem;
+            border-radius: 20px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.15);
+            text-align: center;
+            width: 98%;
+            max-width: 1100px;
+            border-top: 6px solid #00bcd4;
+            transition: all 0.3s ease;
+        }
+
+        h1 { 
+            color: #00838f; 
+            margin-bottom: 10px; 
+            font-weight: 700;
+            font-size: 2.5rem;
+            letter-spacing: -0.5px;
+        }
+        p.subtitle { 
+            color: #607d8b;
+            font-size: 1.05rem; 
+            margin-bottom: 30px;
+            max-width: 700px;
+            margin-left: auto;
+            margin-right: auto;
+            line-height: 1.6;
+        }
+
+        .input-group {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 40px;
+        }
+
+        input {
+            padding: 16px 25px;
+            width: 70%;
+            border: 2px solid #b0bec5;
+            border-radius: 30px;
+            font-size: 17px;
+            outline: none;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+        input:focus {
+            border-color: #00bcd4;
+            box-shadow: 0 0 0 3px rgba(0, 188, 212, 0.2);
+        }
+
+        button {
+            padding: 14px 35px;
+            background-color: #00bcd4;
+            color: white;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 17px;
+            font-weight: 600;
+            transition: background-color 0.3s ease, transform 0.2s ease;
+            box-shadow: 0 5px 15px rgba(0, 188, 212, 0.3);
+        }
+        button:hover { 
+            background-color: #0097a7;
+            transform: translateY(-2px);
+        }
+        button:active {
+            transform: translateY(0);
+            box-shadow: 0 2px 10px rgba(0, 188, 212, 0.4);
+        }
+
+        /* ছবির সেকশন */
+        .image-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+            justify-content: center;
+            margin-top: 30px;
+            /* ডিফল্টভাবে লুকানো */
+            display: none; 
+        }
+
+        .image-box {
+            flex: 1;
+            min-width: 380px;
+            background: #fdfdfd;
+            padding: 20px;
+            border-radius: 18px;
+            border: 1px solid #e0f7fa;
+            position: relative;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+        }
+        .image-box:hover {
+            transform: translateY(-5px);
+        }
+
+        .image-box h3 {
+            margin-top: 0;
+            color: #3f51b5;
+            font-size: 1.25rem;
+            border-bottom: 2px solid #e3f2fd;
+            padding-bottom: 12px;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+        .image-box h3.highlighted {
+            color: #ef5350;
+        }
+
+        img {
+            width: 100%;
+            height: 380px;
+            object-fit: contain;
+            border-radius: 12px;
+            display: none;
+            background-color: white;
+            border: 1px solid #eee;
+        }
+
+        .loading {
+            height: 380px; 
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #90a4ae;
+            font-style: italic;
+            background: #f5f8fa;
+            border-radius: 12px;
+            font-size: 1.1rem;
+        }
+        .loading::before {
+            content: '⏳';
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            animation: spin 1.5s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .tag {
+            background: #e1f5fe;
+            color: #0277bd;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 0.95rem;
+            display: inline-block;
+            margin-top: 15px;
+            font-weight: 500;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        .tag.highlighted-tag {
+            background: #ffebee;
+            color: #d32f2f;
+        }
+
+        /* ডেসক্রিপশন বক্স স্টাইল */
+        .description-box {
+            margin-top: 40px;
+            padding: 30px;
+            background-color: #f1f8e9;
+            border-radius: 18px;
+            text-align: left;
+            border-left: 8px solid #4caf50;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+            /* ডিফল্টভাবে লুকানো */
+            display: none; 
+        }
+        .description-box h4 {
+            color: #388e3c;
+            margin-bottom: 15px;
+            font-size: 1.4rem;
+            border-bottom: 1px dashed #c8e6c9;
+            padding-bottom: 10px;
+            font-weight: 600;
+        }
+        .description-box p {
+            line-height: 1.8;
+            color: #555;
+            font-size: 1.05rem;
+            font-weight: 400;
+        }
+        .source-note {
+            margin-top: 15px;
+            font-size: 0.85rem;
+            color: #78909c;
+            border-top: 1px solid #e0e0e0;
+            padding-top: 10px;
+        }
+        
+        /* ফুটার স্টাইল */
+        .footer-note {
+            margin-top: 40px;
+            padding-top: 15px;
+            font-size: 0.9rem;
+            color: #607d8b;
+            text-align: center;
+        }
+        .footer-note a {
+            color: #00838f;
+            font-weight: 600;
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+        .footer-note a:hover {
+            color: #00bcd4;
+        }
+
+        /* মোবাইল রেস্পন্সিভ */
+        @media (max-width: 768px) {
+            .input-group { flex-direction: column; gap: 15px; }
+            input { width: 90%; }
+            button { width: 90%; }
+            .image-row { flex-direction: column; }
+            .image-box { min-width: unset; width: 100%; }
+            h1 { font-size: 2rem; }
+            p.subtitle { font-size: 0.95rem; }
+            .container { padding: 1.5rem; }
+            .description-box { padding: 20px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>🔬 মেডিক্যাল ডায়াগ্রাম সার্চ </h1>
+        <p class="subtitle">
+            শরীরের যেকোনো অঙ্গের নাম লিখুন।
+        </p>
+        
+        <div class="input-group">
+            <input type="text" id="searchInput" placeholder="যেমন: Lung, Heart, Kidney..." onkeypress="handleEnter(event)">
+            <button onclick="searchImages()">খুঁজুন</button>
+        </div>
+
+        <div class="image-row" id="imageRowContainer">
+            
+            <div class="image-box">
+                <h3>সাধারণ গঠন</h3>
+                <div class="loading" id="load1">ছবি তৈরি হচ্ছে...</div>
+                <img id="imgGeneral" src="" alt="General View" onload="hideLoader('load1', 'imgGeneral', 'tag1')" onerror="showError('load1')">
+                <div id="tag1" class="tag" style="display:none;"></div>
+            </div>
+
+            
+            <div class="image-box">
+                <h3 class="highlighted">চিহ্নিত অংশ</h3>
+                <div class="loading" id="load2">চিহ্নিত ডায়াগ্রাম তৈরি হচ্ছে...</div>
+                <img id="imgDiagram" src="" alt="Highlighted View" onload="hideLoader('load2', 'imgDiagram', 'tag2')" onerror="showError('load2')">
+                <div id="tag2" class="tag highlighted-tag" style="display:none;"></div>
+            </div>
+        </div>
+        
+        <div class="description-box" id="infoBox">
+        </div>
+    </div>
+    
+    <div class="footer-note">
+        Developed by <a href="https://www.facebook.com/mdtanjelur.rahman" target="_blank">Tanjil</a>
+    </div>
+
+    <script>
+        // ১. বাংলা শব্দকে ইংরেজিতে অনুবাদ করার ডিকশনারি
+        const medicalDict = {
+            'আঙ্গুল': { term: 'Finger', context: 'Human Hand' },
+            'নখ': { term: 'Fingernail', context: 'Human Finger close-up' },
+            'হাত': { term: 'Hand', context: 'Human Arm' },
+            'চোখ': { term: 'Eye', context: 'Human Face' },
+            'মণি': { term: 'Pupil', context: 'Human Eye Anatomy' },
+            'হার্ট': { term: 'Heart', context: 'Human Chest Cavity' },
+            'হৃদপিণ্ড': { term: 'Heart', context: 'Human Chest Cavity' },
+            'ফুসফুস': { term: 'Lungs', context: 'Human Respiratory System' },
+            'লিভার': { term: 'Liver', context: 'Human Digestive System' },
+            'পাকস্থলী': { term: 'Stomach', context: 'Human Digestive System' },
+            'কিডনি': { term: 'Kidney', context: 'Human Urinary System' },
+            'হাঁটু': { term: 'Knee Joint', context: 'Human Leg Skeleton' },
+            'দাঁত': { term: 'Molar Tooth', context: 'Human Jaw' },
+            'ব্রেন': { term: 'Brain', context: 'Human Head Cross-section' },
+            'মেরুদণ্ড': { term: 'Spine', context: 'Human Skeleton Back' },
+            'কান': { term: 'Ear', context: 'Human Head side view' },
+            'নাক': { term: 'Nose', context: 'Human Face Anatomy' },
+            'ঠোঁট': { term: 'Lips', context: 'Human Mouth Anatomy' },
+            'জিহ্বা': { term: 'Tongue', context: 'Human Mouth Anatomy' },
+            'গলা': { term: 'Throat', context: 'Human Neck Anatomy' },
+            'পেট': { term: 'Abdomen', context: 'Human Torso' },
+            'পেশী': { term: 'Muscle', context: 'Human Muscular System' },
+            'হাড়': { term: 'Bone', context: 'Human Skeleton' },
+            'রক্তনালী': { term: 'Blood Vessel', context: 'Human Circulatory System' },
+            'চুল': { term: 'Hair Follicle', context: 'Human Skin Anatomy' }
+        };
+
+        // ২. উইকিপিডিয়া API থেকে তথ্য আনার ফাংশন
+        async function fetchWikipediaSummary(term, input) {
+            const infoBox = document.getElementById('infoBox');
+            const encodedTerm = encodeURIComponent(term);
+            const wikiApiUrl = `https://en.wikipedia.org/w/api.php?action=query&prop=extracts&exintro&titles=${encodedTerm}&format=json&origin=*`;
+
+            try {
+                const response = await fetch(wikiApiUrl);
+                const data = await response.json();
+                
+                const pages = data.query.pages;
+                const pageId = Object.keys(pages)[0];
+                const page = pages[pageId];
+                
+                let descriptionHTML;
+
+                if (pageId === '-1' || !page.extract) {
+                    descriptionHTML = `
+                        <h4>💡 **${input.toUpperCase()}** সম্পর্কে তথ্য</h4>
+                        <p>দুঃখিত! **${term}** (Wikipedia) সম্পর্কে কোনো তথ্য পাওয়া যায়নি, অথবা শব্দটি উইকিপিডিয়ার ডিকশনারিতে নেই। শুধুমাত্র ছবি দেখানো হচ্ছে।</p>
+                    `;
+                } else {
+                    // API থেকে HTML extract আসে, তাই এটি সরাসরি ব্যবহার করা হচ্ছে।
+                    // যদি আপনি শুধুমাত্র টেক্সট চান, তাহলে API URL এ "&explaintext=1" যুক্ত করুন।
+                    descriptionHTML = `
+                        <h4>💡 ${page.title.toUpperCase()} সম্পর্কে বৈজ্ঞানিক তথ্য</h4>
+                        <p>${page.extract}</p>
+                        <div class="source-note"> </div>
+                    `;
+                }
+                
+                infoBox.innerHTML = descriptionHTML;
+
+            } catch (error) {
+                console.error("Wikipedia Fetch Error:", error);
+                infoBox.innerHTML = `
+                    <h4>💡 **${input.toUpperCase()}** সম্পর্কে তথ্য</h4>
+                    <p style="color: #ff6f00;">তথ্য আনার সময় নেটওয়ার্ক সমস্যা হয়েছে। দয়া করে আপনার ইন্টারনেট সংযোগ পরীক্ষা করুন।</p>
+                `;
+            }
+        }
+
+        // ৩. প্রধান সার্চ ফাংশন
+        function searchImages() {
+            const input = document.getElementById('searchInput').value.trim();
+            const infoBox = document.getElementById('infoBox');
+            const imageRowContainer = document.getElementById('imageRowContainer');
+
+            if (!input) {
+                alert("দয়া করে একটি অঙ্গের নাম লিখুন!");
+                infoBox.style.display = 'none';
+                imageRowContainer.style.display = 'none'; 
+                return;
+            }
+
+            // নতুন সার্চ শুরু হলে ছবি এবং তথ্য বক্স দুটোই দেখাও
+            imageRowContainer.style.display = 'flex';
+            infoBox.style.display = 'block';
+            
+            // ১. তথ্য বক্সকে তাৎক্ষণিক "খোঁজা হচ্ছে" বার্তা দিয়ে দেখানো
+            infoBox.innerHTML = `<h4>🔎 **${input.toUpperCase()}** সম্পর্কে তথ্য খোঁজা হচ্ছে...</h4><p style="color:#00838f;">উইকিপিডিয়া থেকে তথ্য এবং AI দিয়ে ছবি তৈরি হচ্ছে। দয়া করে অপেক্ষা করুন।</p>`;
+
+            // ২. রিসেট এবং লোডিং শুরু
+            document.getElementById('load1').style.display = 'flex';
+            document.getElementById('load2').style.display = 'flex';
+            document.getElementById('imgGeneral').style.display = 'none';
+            document.getElementById('imgDiagram').style.display = 'none';
+            document.getElementById('tag1').style.display = 'none';
+            document.getElementById('tag2').style.display = 'none';
+
+            // ৩. বাংলা থেকে ইংরেজি কনভার্ট এবং প্রসঙ্গ (Context) বের করা
+            let searchData = medicalDict[input.toLowerCase()];
+            let term, context;
+
+            if (searchData) {
+                term = searchData.term;
+                context = searchData.context;
+            } else {
+                // ডিকশনারিতে না থাকলে সরাসরি ইনপুট ব্যবহার হবে
+                term = input; 
+                context = "Human body part " + input;
+            }
+
+            // ৪. উইকিপিডিয়া থেকে তথ্য আনা (Asynchronous Call)
+            fetchWikipediaSummary(term, input);
+
+
+            // ৫. প্রম্পট তৈরি ও ছবি লোড করা (Pollinations AI)
+            const promptGeneral = encodeURIComponent(`Educational medical anatomy chart of ${context}, realistic biological structure, high detail, scientific illustration, clean white background, no labels`);
+            const promptHighlight = encodeURIComponent(`Educational medical anatomy diagram of ${context} with the '${term}' clearly highlighted in BRIGHT RED color with a prominent ARROW pointing to it. Labeled diagram, detailed, scientific illustration, cross-section where applicable, clean white background`);
+
+            const seed = Math.floor(Math.random() * 1000); 
+            
+            document.getElementById('imgGeneral').src = `https://image.pollinations.ai/prompt/${promptGeneral}?width=650&height=650&nologo=true&seed=${seed}`;
+            document.getElementById('tag1').innerText = `সাধারণ চিত্র: ${context.replace('Human ', '')}`;
+            
+            document.getElementById('imgDiagram').src = `https://image.pollinations.ai/prompt/${promptHighlight}?width=650&height=650&nologo=true&seed=${seed + 10}`;
+            document.getElementById('tag2').innerText = `চিহ্নিত অংশ: ${term}`;
+        }
+
+        function hideLoader(loaderId, imgId, tagId) {
+            document.getElementById(loaderId).style.display = 'none';
+            document.getElementById(imgId).style.display = 'block';
+            document.getElementById(tagId).style.display = 'inline-block';
+        }
+
+        function showError(loaderId) {
+            const loader = document.getElementById(loaderId);
+            loader.innerHTML = "❌ ছবি লোড হতে সমস্যা হয়েছে। আবার চেষ্টা করুন।";
+            loader.style.color = '#ef5350';
+            loader.style.fontSize = '1.1rem';
+        }
+
+        function handleEnter(e) {
+            if (e.key === 'Enter') {
+                searchImages();
+            }
+        }
+    </script>
+
+</body>
+</html>
